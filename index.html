@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl" class="dark">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>أوتاكوهب - أنمي ومانغا</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+
+    tailwind.config = {
+
+      darkMode: 'class',
+
+      theme: {
+
+        extend: {
+
+          fontFamily: {
+
+            cairo: ['Cairo', 'sans-serif']
+
+          }
+
+        }
+
+      }
+
+    };
+
+  </script>
+
+</head>
+
+<body class="bg-slate-950 text-slate-100 font-cairo min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+
+      <div class="flex items-center gap-2">
+
+        <span class="text-2xl">✨</span>
+
+        <h1 id="site-title" class="text-xl font-extrabold text-purple-400">أوتاكوهب</h1>
+
+      </div>
+
+
+
+      <div class="flex-1 min-w-[200px] max-w-md">
+
+        <input
+
+          id="main-search"
+
+          type="text"
+
+          placeholder="ابحث عن أنمي، مانغا، أو رمز / إيميل..."
+
+          class="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-500"
+
+        />
+
+      </div>
+
+
+
+      <div class="flex items-center gap-2">
+
+        <button
+
+          id="open-account-btn"
+
+          type="button"
+
+          class="rounded-xl bg-purple-600 hover:bg-purple-500 px-4 py-2 text-sm font-bold text-white transition"
+
+        >
+
+          حسابي (الرمز والإيميل)
+
+        </button>
+
+        <button
+
+          id="open-watchlist-btn"
+
+          type="button"
+
+          class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 text-sm font-bold text-slate-200 transition"
+
+        >
+
+          قائمتي (<span id="watchlist-count">0</span>)
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+
+    <!-- نتائج البحث عن الرمز والإيميل -->
+
+    <section id="credentials-search-results" class="hidden rounded-2xl bg-purple-950/40 border border-purple-700/60 p-4">
+
+      <h2 class="text-base font-bold text-purple-300 mb-3">نتائج مطابقة للرمز أو الإيميل:</h2>
+
+      <div id="credentials-results-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+    </section>
+
+
+
+    <!-- فلاتر التصنيف والنوع -->
+
+    <section class="flex flex-wrap items-center justify-between gap-3">
+
+      <div class="flex flex-wrap gap-2" id="category-filters">
+
+        <button data-cat="الكل" class="cat-btn rounded-xl bg-purple-600 px-4 py-2 text-sm font-bold text-white">الكل</button>
+
+        <button data-cat="أنمي" class="cat-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-200">أنمي</button>
+
+        <button data-cat="مانغا / مانهوا" class="cat-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-200">مانغا / مانهوا</button>
+
+        <button data-cat="أكشن" class="cat-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-200">أكشن</button>
+
+        <button data-cat="كوميديا" class="cat-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-200">كوميديا</button>
+
+        <button data-cat="فانتازيا" class="cat-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-200">فانتازيا</button>
+
+      </div>
+
+      <button
+
+        id="show-all-btn"
+
+        type="button"
+
+        class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 text-sm font-semibold text-purple-300"
+
+      >
+
+        عرض جميع الأعمال
+
+      </button>
+
+    </section>
+
+
+
+    <!-- مكتبة الأعمال -->
+
+    <section>
+
+      <h2 class="text-xl font-bold mb-4">مكتبة الأنمي والمانغا</h2>
+
+      <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    </section>
+
+  </main>
+
+
+
+  <!-- نافذة مشاهدة الأنمي / قراءة المانغا -->
+
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+
+        <div>
+
+          <span id="reader-badge" class="text-xs font-bold text-purple-300"></span>
+
+          <h3 id="reader-title" class="text-xl font-extrabold text-white"></h3>
+
+        </div>
+
+        <button id="close-reader-btn" type="button" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+
+      </div>
+
+
+
+      <div id="reader-stage" class="rounded-xl bg-slate-950 border border-slate-800 p-4 min-h-[240px] flex flex-col items-center justify-center text-center space-y-3"></div>
+
+
+
+      <div class="space-y-2">
+
+        <h4 id="episodes-chapters-heading" class="text-sm font-bold text-purple-300">القائمة</h4>
+
+        <div id="episodes-chapters-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- نافذة إدارة والبحث عن الرمز الشخصي والإيميل -->
+
+  <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-5">
+
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+
+        <h3 class="text-lg font-extrabold text-purple-400">إدارة الرمز الشخصي والإيميل</h3>
+
+        <button id="close-account-btn" type="button" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+
+      </div>
+
+
+
+      <form id="credential-form" class="space-y-3">
+
+        <div>
+
+          <label for="cred-label" class="block text-xs font-semibold text-slate-300 mb-1">اسم الحساب أو الخدمة (اختياري)</label>
+
+          <input
+
+            id="cred-label"
+
+            type="text"
+
+            placeholder="مثال: حسابي الأساسي"
+
+            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+
+          />
+
+        </div>
+
+        <div>
+
+          <label for="cred-code" class="block text-xs font-semibold text-slate-300 mb-1">الرمز الشخصي (ID / Code)</label>
+
+          <input
+
+            id="cred-code"
+
+            type="text"
+
+            required
+
+            placeholder="أدخل الرمز هنا..."
+
+            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+
+          />
+
+        </div>
+
+        <div>
+
+          <label for="cred-email" class="block text-xs font-semibold text-slate-300 mb-1">البريد الإلكتروني (Email)</label>
+
+          <input
+
+            id="cred-email"
+
+            type="email"
+
+            required
+
+            placeholder="example@email.com"
+
+            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+
+          />
+
+        </div>
+
+        <button
+
+          type="submit"
+
+          class="w-full rounded-xl bg-purple-600 hover:bg-purple-500 py-2.5 text-sm font-bold text-white transition"
+
+        >
+
+          حفظ الرمز والإيميل
+
+        </button>
+
+      </form>
+
+
+
+      <div class="border-t border-slate-800 pt-4 space-y-3">
+
+        <label for="cred-search" class="block text-xs font-semibold text-purple-300">بحث فوري عن رمز أو إيميل محفوظ</label>
+
+        <input
+
+          id="cred-search"
+
+          type="text"
+
+          placeholder="اكتب الرمز أو جزء من الإيميل للبحث..."
+
+          class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+
+        />
+
+        <div id="saved-credentials-list" class="max-h-48 overflow-y-auto space-y-2"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- نافذة قائمتي -->
+
+  <div id="watchlist-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4">
+
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+
+        <h3 class="text-lg font-extrabold text-purple-400">قائمتي المحفوظة</h3>
+
+        <button id="close-watchlist-btn" type="button" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+
+      </div>
+
+      <div id="watchlist-items" class="space-y-2 max-h-72 overflow-y-auto text-sm"></div>
+
+    </div>
+
+  </div>
+
+
+
+  <script>
+
+    // ضع روابط الحلقات/المقاطع للأنمي داخل episodes، وروابط/صور الفصول للمانغا والمانهوا داخل chapters
+
+    const INITIAL_ITEMS = [
+
+      {
+
+        id: 1,
+
+        title: "سولو ليفيلينج",
+
+        type: "مانغا / مانهوا",
+
+        category: "مانغا / مانهوا",
+
+        rating: "9.4",
+
+        desc: "رحلة صعود أضعف صياد عبر البوابات والنظام السري.",
+
+        chapters: [
+
+          { title: "الفصل 1", url: "", pages: [] },
+
+          { title: "الفصل 2", url: "", pages: [] }
+
+        ]
+
+      },
+
+      {
+
+        id: 2,
+
+        title: "المهندس الأعظم",
+
+        type: "مانغا / مانهوا",
+
+        category: "كوميديا",
+
+        rating: "9.5",
+
+        desc: "مغامرات هندسية طريفة وتعابير وجه كوميدية لا تُنسى.",
+
+        chapters: [
+
+          { title: "الفصل 1", url: "", pages: [] },
+
+          { title: "الفصل 2", url: "", pages: [] }
+
+        ]
+
+      },
+
+      {
+
+        id: 3,
+
+        title: "فاير تيل",
+
+        type: "أنمي",
+
+        category: "فانتازيا",
+
+        rating: "8.8",
+
+        desc: "مغامرات نقابة السحرة والصداقة والقتالات الملحمية.",
+
+        episodes: [
+
+          { title: "الحلقة 1", videoUrl: "" },
+
+          { title: "الحلقة 2", videoUrl: "" }
+
+        ]
+
+      },
+
+      {
+
+        id: 4,
+
+        title: "ون بانش مان",
+
+        type: "أنمي",
+
+        category: "كوميديا",
+
+        rating: "9.1",
+
+        desc: "بطل يهزم أي خصم بلكمة واحدة وسط مواقف ساخرة.",
+
+        episodes: [
+
+          { title: "الحلقة 1", videoUrl: "" },
+
+          { title: "الحلقة 2", videoUrl: "" }
+
+        ]
+
+      },
+
+      {
+
+        id: 5,
+
+        title: "كايجو رقم 8",
+
+        type: "أنمي",
+
+        category: "أكشن",
+
+        rating: "8.7",
+
+        desc: "مواجهات مثيرة ضد الوحوش الضخمة بقوة غير متوقعة.",
+
+        episodes: [
+
+          { title: "الحلقة 1", videoUrl: "" },
+
+          { title: "الحلقة 2", videoUrl: "" }
+
+        ]
+
+      },
+
+      {
+
+        id: 6,
+
+        title: "روروني كينشين",
+
+        type: "أنمي",
+
+        category: "أكشن",
+
+        rating: "8.6",
+
+        desc: "سياف متجول يسعى للسلام وسط معارك حاسمة.",
+
+        episodes: [
+
+          { title: "الحلقة 1", videoUrl: "" },
+
+          { title: "الحلقة 2", videoUrl: "" }
+
+        ]
+
+      }
+
+    ];
+
+
+
+    const STORAGE_KEYS = {
+
+      watchlist: "otakuhub_watchlist_v1",
+
+      credentials: "otakuhub_credentials_v1"
+
+    };
+
+
+
+    let selectedCategory = "الكل";
+
+    let activeItem = null;
+
+    let watchlist = JSON.parse(localStorage.getItem(STORAGE_KEYS.watchlist) || "[]");
+
+    let credentials = JSON.parse(localStorage.getItem(STORAGE_KEYS.credentials) || "[]");
+
+
+
+    const itemsGrid = document.getElementById("items-grid");
+
+    const mainSearch = document.getElementById("main-search");
+
+    const watchlistCount = document.getElementById("watchlist-count");
+
+    const readerModal = document.getElementById("reader-modal");
+
+    const readerTitle = document.getElementById("reader-title");
+
+    const readerBadge = document.getElementById("reader-badge");
+
+    const readerStage = document.getElementById("reader-stage");
+
+    const episodesChaptersHeading = document.getElementById("episodes-chapters-heading");
+
+    const episodesChaptersList = document.getElementById("episodes-chapters-list");
+
+    const accountModal = document.getElementById("account-modal");
+
+    const watchlistModal = document.getElementById("watchlist-modal");
+
+    const credForm = document.getElementById("credential-form");
+
+    const credSearch = document.getElementById("cred-search");
+
+    const savedCredList = document.getElementById("saved-credentials-list");
+
+    const credResultsSection = document.getElementById("credentials-search-results");
+
+    const credResultsList = document.getElementById("credentials-results-list");
+
+
+
+    function saveWatchlist() {
+
+      localStorage.setItem(STORAGE_KEYS.watchlist, JSON.stringify(watchlist));
+
+      watchlistCount.textContent = watchlist.length;
+
+    }
+
+
+
+    function saveCredentials() {
+
+      localStorage.setItem(STORAGE_KEYS.credentials, JSON.stringify(credentials));
+
+    }
+
+
+
+    function renderItems() {
+
+      const q = mainSearch.value.trim().toLowerCase();
+
+      const filtered = INITIAL_ITEMS.filter(item => {
+
+        const matchCat = selectedCategory === "الكل" || item.category === selectedCategory || item.type === selectedCategory;
+
+        const matchText = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.type.toLowerCase().includes(q);
+
+        return matchCat && matchText;
+
+      });
+
+
+
+      if (filtered.length === 0) {
+
+        itemsGrid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center text-slate-400">لا توجد أعمال مطابقة لهذا الفلتر أو البحث.</div>`;
+
+      } else {
+
+        itemsGrid.innerHTML = filtered.map(item => {
+
+          const inList = watchlist.some(w => w.id === item.id);
+
+          const actionLabel = item.type === "أنمي" ? "مشاهدة الحلقات" : "قراءة الفصول";
+
+
+
+          return `
+
+            <article class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-4">
+
+              <div>
+
+                <div class="flex items-center justify-between text-xs text-purple-300 mb-2">
+
+                  <span class="rounded-lg bg-purple-950 px-2.5 py-1 font-bold">${item.type} • ${item.category}</span>
+
+                  <span class="font-bold text-amber-400">★ ${item.rating}</span>
+
+                </div>
+
+                <h3 class="text-lg font-extrabold text-white mb-1">${item.title}</h3>
+
+                <p class="text-sm text-slate-400">${item.desc}</p>
+
+              </div>
+
+              <div class="flex flex-col gap-2">
+
+                <button
+
+                  type="button"
+
+                  onclick="openReader(${item.id})"
+
+                  class="w-full rounded-xl bg-purple-600 hover:bg-purple-500 py-2 text-sm font-bold text-white transition"
+
+                >
+
+                  ${actionLabel}
+
+                </button>
+
+                <button
+
+                  type="button"
+
+                  onclick="toggleWatchlist(${item.id})"
+
+                  class="w-full rounded-xl py-2 text-sm font-bold transition ${inList ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-purple-300'}"
+
+                >
+
+                  ${inList ? '✓ موجود في قائمتي' : '+ أضف لقائمتي'}
+
+                </button>
+
+              </div>
+
+            </article>
+
+          `;
+
+        }).join("");
+
+      }
+
+
+
+      renderMainCredentialMatches(q);
+
+    }
+
+
+
+    function isEmbedUrl(url) {
+
+      return /youtube\.com\/embed|player\.vimeo\.com|dai\.ly|ok\.ru\/videoembed/i.test(url);
+
+    }
+
+
+
+    window.openReader = function(id) {
+
+      const item = INITIAL_ITEMS.find(i => i.id === id);
+
+      if (!item) return;
+
+      activeItem = item;
+
+      readerTitle.textContent = item.title;
+
+      readerBadge.textContent = `${item.type} • ${item.category}`;
+
+      readerModal.classList.remove("hidden");
+
+
+
+      if (item.type === "أنمي") {
+
+        episodesChaptersHeading.textContent = "قائمة الحلقات / المقاطع";
+
+        const eps = item.episodes || [];
+
+        episodesChaptersList.innerHTML = eps.map((ep, idx) => `
+
+          <button
+
+            type="button"
+
+            onclick="selectEpisode(${idx})"
+
+            class="ep-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200 text-right"
+
+          >
+
+            ${ep.title}
+
+          </button>
+
+        `).join("");
+
+        if (eps.length > 0) {
+
+          selectEpisode(0);
+
+        } else {
+
+          readerStage.innerHTML = `<p class="text-sm text-slate-400">لم تُضف حلقات لهذا الأنمي بعد.</p>`;
+
+        }
+
+      } else {
+
+        episodesChaptersHeading.textContent = "قائمة الفصول";
+
+        const chs = item.chapters || [];
+
+        episodesChaptersList.innerHTML = chs.map((ch, idx) => `
+
+          <button
+
+            type="button"
+
+            onclick="selectChapter(${idx})"
+
+            class="ch-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200 text-right"
+
+          >
+
+            ${ch.title}
+
+          </button>
+
+        `).join("");
+
+        if (chs.length > 0) {
+
+          selectChapter(0);
+
+        } else {
+
+          readerStage.innerHTML = `<p class="text-sm text-slate-400">لم تُضف فصول لهذا العمل بعد.</p>`;
+
+        }
+
+      }
+
+    };
+
+
+
+    window.selectEpisode = function(index) {
+
+      if (!activeItem || !activeItem.episodes || !activeItem.episodes[index]) return;
+
+      const ep = activeItem.episodes[index];
+
+      if (!ep.videoUrl) {
+
+        readerStage.innerHTML = `
+
+          <div class="text-purple-300 font-bold text-base">${ep.title}</div>
+
+          <p class="text-sm text-slate-400 max-w-md">أضف رابط الفيديو داخل حقل <code class="text-purple-300">videoUrl</code> الخاص بـ "${ep.title}" في الكود لبدء التشغيل هنا.</p>
+
+        `;
+
+        return;
+
+      }
+
+
+
+      if (isEmbedUrl(ep.videoUrl)) {
+
+        readerStage.innerHTML = `
+
+          <div class="w-full aspect-video rounded-xl overflow-hidden bg-black">
+
+            <iframe src="${ep.videoUrl}" class="w-full h-full" allowfullscreen loading="lazy"></iframe>
+
+          </div>
+
+          <div class="text-xs text-slate-300 font-bold">${ep.title}</div>
+
+        `;
+
+      } else {
+
+        readerStage.innerHTML = `
+
+          <video controls src="${ep.videoUrl}" class="w-full max-h-[420px] rounded-xl bg-black"></video>
+
+          <div class="text-xs text-slate-300 font-bold">${ep.title}</div>
+
+        `;
+
+      }
+
+    };
+
+
+
+    window.selectChapter = function(index) {
+
+      if (!activeItem || !activeItem.chapters || !activeItem.chapters[index]) return;
+
+      const ch = activeItem.chapters[index];
+
+      const hasPages = Array.isArray(ch.pages) && ch.pages.length > 0;
+
+
+
+      if (hasPages) {
+
+        readerStage.innerHTML = `
+
+          <div class="w-full space-y-3">
+
+            <div class="text-sm font-bold text-purple-300">${ch.title}</div>
+
+            ${ch.pages.map((src, i) => `<img src="${src}" alt="${ch.title} - صفحة ${i + 1}" class="w-full rounded-xl bg-slate-900" loading="lazy" />`).join("")}
+
+          </div>
+
+        `;
+
+      } else if (ch.url) {
+
+        readerStage.innerHTML = `
+
+          <div class="text-purple-300 font-bold text-base">${ch.title}</div>
+
+          <a href="${ch.url}" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-purple-600 hover:bg-purple-500 px-4 py-2 text-sm font-bold text-white">فتح الفصل</a>
+
+        `;
+
+      } else {
+
+        readerStage.innerHTML = `
+
+          <div class="text-purple-300 font-bold text-base">${ch.title}</div>
+
+          <p class="text-sm text-slate-400 max-w-md">أضف روابط صفحات الفصل في <code class="text-purple-300">pages</code> أو رابط الفصل في <code class="text-purple-300">url</code> لعرضه هنا.</p>
+
+        `;
+
+      }
+
+    };
+
+
+
+    document.getElementById("close-reader-btn").addEventListener("click", () => {
+
+      readerModal.classList.add("hidden");
+
+      readerStage.innerHTML = "";
+
+    });
+
+
+
+    function renderMainCredentialMatches(q) {
+
+      if (!q) {
+
+        credResultsSection.classList.add("hidden");
+
+        credResultsList.innerHTML = "";
+
+        return;
+
+      }
+
+
+
+      const matches = credentials.filter(c =>
+
+        c.code.toLowerCase().includes(q) ||
+
+        c.email.toLowerCase().includes(q) ||
+
+        (c.label && c.label.toLowerCase().includes(q))
+
+      );
+
+
+
+      if (matches.length === 0) {
+
+        credResultsSection.classList.add("hidden");
+
+        return;
+
+      }
+
+
+
+      credResultsSection.classList.remove("hidden");
+
+      credResultsList.innerHTML = matches.map(c => `
+
+        <div class="rounded-xl bg-slate-900/90 border border-purple-700/50 p-3 text-sm space-y-1">
+
+          <div class="font-bold text-purple-300">${c.label || "حساب محفوظ"}</div>
+
+          <div><span class="text-slate-400">الرمز:</span> <span class="font-mono text-white select-all">${c.code}</span></div>
+
+          <div><span class="text-slate-400">الإيميل:</span> <span class="text-white select-all">${c.email}</span></div>
+
+        </div>
+
+      `).join("");
+
+    }
+
+
+
+    function renderSavedCredentials() {
+
+      const q = credSearch.value.trim().toLowerCase();
+
+      const list = credentials.filter(c =>
+
+        !q ||
+
+        c.code.toLowerCase().includes(q) ||
+
+        c.email.toLowerCase().includes(q) ||
+
+        (c.label && c.label.toLowerCase().includes(q))
+
+      );
+
+
+
+      if (list.length === 0) {
+
+        savedCredList.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">لا توجد رموز أو إيميلات محفوظة مطابقة.</p>`;
+
+        return;
+
+      }
+
+
+
+      savedCredList.innerHTML = list.map((c, idx) => `
+
+        <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-3 flex items-start justify-between gap-2 text-xs">
+
+          <div class="space-y-1">
+
+            <div class="font-bold text-purple-300">${c.label || "سجل محفوظ"}</div>
+
+            <div><span class="text-slate-400">الرمز:</span> <span class="font-mono text-white select-all">${c.code}</span></div>
+
+            <div><span class="text-slate-400">الإيميل:</span> <span class="text-white select-all">${c.email}</span></div>
+
+          </div>
+
+          <button
+
+            type="button"
+
+            onclick="deleteCredential(${idx})"
+
+            class="rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 px-2.5 py-1 font-bold"
+
+          >
+
+            حذف
+
+          </button>
+
+        </div>
+
+      `).join("");
+
+    }
+
+
+
+    window.toggleWatchlist = function(id) {
+
+      const item = INITIAL_ITEMS.find(i => i.id === id);
+
+      if (!item) return;
+
+      const exists = watchlist.some(w => w.id === id);
+
+      watchlist = exists ? watchlist.filter(w => w.id !== id) : [...watchlist, item];
+
+      saveWatchlist();
+
+      renderItems();
+
+    };
+
+
+
+    window.deleteCredential = function(index) {
+
+      credentials.splice(index, 1);
+
+      saveCredentials();
+
+      renderSavedCredentials();
+
+      renderMainCredentialMatches(mainSearch.value.trim().toLowerCase());
+
+    };
+
+
+
+    credForm.addEventListener("submit", function(e) {
+
+      e.preventDefault();
+
+      const label = document.getElementById("cred-label").value.trim();
+
+      const code = document.getElementById("cred-code").value.trim();
+
+      const email = document.getElementById("cred-email").value.trim();
+
+      if (!code || !email) return;
+
+
+
+      credentials.unshift({ label, code, email });
+
+      saveCredentials();
+
+      credForm.reset();
+
+      renderSavedCredentials();
+
+      renderMainCredentialMatches(mainSearch.value.trim().toLowerCase());
+
+    });
+
+
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+
+      btn.addEventListener("click", () => {
+
+        selectedCategory = btn.dataset.cat;
+
+        document.querySelectorAll(".cat-btn").forEach(b => {
+
+          b.className = "cat-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-200";
+
+        });
+
+        btn.className = "cat-btn rounded-xl bg-purple-600 px-4 py-2 text-sm font-bold text-white";
+
+        renderItems();
+
+      });
+
+    });
+
+
+
+    document.getElementById("show-all-btn").addEventListener("click", () => {
+
+      selectedCategory = "الكل";
+
+      mainSearch.value = "";
+
+      document.querySelectorAll(".cat-btn").forEach(b => {
+
+        const active = b.dataset.cat === "الكل";
+
+        b.className = active
+
+          ? "cat-btn rounded-xl bg-purple-600 px-4 py-2 text-sm font-bold text-white"
+
+          : "cat-btn rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-200";
+
+      });
+
+      renderItems();
+
+    });
+
+
+
+    mainSearch.addEventListener("input", renderItems);
+
+    credSearch.addEventListener("input", renderSavedCredentials);
+
+
+
+    document.getElementById("open-account-btn").addEventListener("click", () => {
+
+      accountModal.classList.remove("hidden");
+
+      renderSavedCredentials();
+
+    });
+
+    document.getElementById("close-account-btn").addEventListener("click", () => {
+
+      accountModal.classList.add("hidden");
+
+    });
+
+
+
+    document.getElementById("open-watchlist-btn").addEventListener("click", () => {
+
+      const container = document.getElementById("watchlist-items");
+
+      container.innerHTML = watchlist.length
+
+        ? watchlist.map(w => `<div class="rounded-xl bg-slate-800 px-3 py-2 flex justify-between items-center"><span>${w.title}</span><span class="text-xs text-purple-300">${w.type}</span></div>`).join("")
+
+        : `<p class="text-slate-400 text-center py-4">قائمتك فارغة حالياً.</p>`;
+
+      watchlistModal.classList.remove("hidden");
+
+    });
+
+    document.getElementById("close-watchlist-btn").addEventListener("click", () => {
+
+      watchlistModal.classList.add("hidden");
+
+    });
+
+
+
+    saveWatchlist();
+
+    renderItems();
+
+  </script>
+
+</body>
+
+</html>
+
+
+
